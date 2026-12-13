@@ -24,7 +24,7 @@ dependencies = [
   "pandas>=2.3.3,<3",
   "pydantic>=2.14.4,<3",
   "pydantic-numpy",
-  "garmin-fit-sdk>=21.222.0,<22",
+  "garmin-fit-sdk>=21.223.0,<22",
 ]
 
 [project.urls]
@@ -42,7 +42,7 @@ full = ["geo-track-analyzer[cli]"]
 visualization = ["plotly>=5.24.1,<6"]
 
 [build-system]
-requires = ["uv_build>=0.13.10,<0.14"]
+requires = ["uv_build>=0.13.13,<0.14"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
@@ -101,7 +101,7 @@ dev = [
   "debugpy>=1.8.22",
   "pre-commit>=4.7.0",
   "ruff>=0.17.6",
-  "uv>=0.13.10",
+  "uv>=0.13.13",
   "geo-track-analyzer[full]",
 ]
 doc = [
