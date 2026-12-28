@@ -1,4 +1,5 @@
 from datetime import datetime
+from math import isfinite
 from typing import Any, Callable, ClassVar, Dict, Generic, Hashable, TypeVar, Union
 from xml.etree.ElementTree import Element
 
@@ -13,6 +14,8 @@ _VT = TypeVar("_VT")
 
 
 class BackFillExtensionDict(dict[_KT, list[_VT | None]], Generic[_KT, _VT]):
+    _rows = 0
+
     def __missing__(self, key: _KT) -> list[_VT | None]:
         value: list[_VT | None] = []
         if self and key not in self:
@@ -21,10 +24,13 @@ class BackFillExtensionDict(dict[_KT, list[_VT | None]], Generic[_KT, _VT]):
         return value
 
     def fill(self, data: dict[_KT, _VT | None]) -> None:
-        for key, value in data.items():
-            self[key].append(value)
-        for key in [_key for _key in self if _key not in data]:
-            self[key].append(None)
+        # Count even the records before the first extension appears.
+        for key in data:
+            if key not in self:
+                self[key] = [None] * self._rows
+        for key, values in self.items():
+            values.append(data.get(key))
+        self._rows += 1
 
 
 class ExtensionFieldElement(Element):
@@ -60,6 +66,29 @@ def get_extended_track_point(
     return this_point
 
 
+_GARMIN_CADENCE_TAGS = {
+    f"{{{ns}}}TrackPointExtension": f"{{{ns}}}cad"
+    for ns in (
+        "http://www.garmin.com/xmlschemas/TrackPointExtension/v1",
+        "http://www.garmin.com/xmlschemas/TrackPointExtension/v2",
+    )
+}
+
+
+def _garmin_cadence(point: GPXTrackPoint) -> str | None:
+    for ext in point.extensions:
+        tag = _GARMIN_CADENCE_TAGS.get(ext.tag)
+        if tag is None or not (text := ext.findtext(tag)):
+            continue
+        try:
+            value = float(text)
+        except ValueError:
+            continue
+        if isfinite(value) and value >= 0:
+            return text.strip()
+    return None
+
+
 def get_extension_value(point: GPXTrackPoint, key: str) -> str:
     for ext in point.extensions:
         if ext.tag == key:
@@ -69,6 +98,8 @@ def get_extension_value(point: GPXTrackPoint, key: str) -> str:
                 )
             return ext.text  # type: ignore
 
+    if key == "cadence" and (cadence := _garmin_cadence(point)) is not None:
+        return cadence
     raise GPXPointExtensionError("Key %s could not be found" % key)
 
 
@@ -76,6 +107,8 @@ def get_extensions_in_points(points: list[GPXTrackPoint]) -> set[str]:
     found_extensions: set[str] = set()
     for point in points:
         found_extensions.update({str(ext.tag) for ext in point.extensions})
+        if "cadence" not in found_extensions and _garmin_cadence(point) is not None:
+            found_extensions.add("cadence")
     return found_extensions
 
 

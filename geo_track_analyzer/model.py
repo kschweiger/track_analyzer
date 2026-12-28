@@ -97,7 +97,7 @@ class SegmentOverview(Model):
     power: SegmentOverviewMetric[int] | None = Field(default=None)
     """ Power metrics in watts. Saved as [`SegmentOverviewMetric`][geo_track_analyzer.model.SegmentOverviewMetric] """  # noqa: E501
 
-    cadence: SegmentOverviewMetric[int] | None = Field(default=None)
+    cadence: SegmentOverviewMetric[float] | None = Field(default=None)
     """ Cadence metrics in rpm. Saved as [`SegmentOverviewMetric`][geo_track_analyzer.model.SegmentOverviewMetric] """  # noqa: E501
 
     # Attributes that will be calculated from primary attributes
