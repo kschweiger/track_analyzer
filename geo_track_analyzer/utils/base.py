@@ -259,7 +259,7 @@ def interpolate_points(
         start, end, "heartrate", n_points + 1, copy_extensions, int
     )
     cd_int = interpolate_extension(
-        start, end, "cadence", n_points + 1, copy_extensions, int
+        start, end, "cadence", n_points + 1, copy_extensions, float
     )
     pw_int = interpolate_extension(
         start, end, "power", n_points + 1, copy_extensions, int
@@ -276,8 +276,10 @@ def interpolate_points(
         this_extensions = {}
         if hr_int[i] is not None:
             this_extensions["heartrate"] = hr_int[i]
-        if cd_int[i] is not None:
-            this_extensions["cadence"] = cd_int[i]
+        if (cadence := cd_int[i]) is not None:
+            this_extensions["cadence"] = (
+                int(cadence) if cadence.is_integer() else cadence
+            )
         if pw_int[i] is not None:
             this_extensions["power"] = pw_int[i]
 

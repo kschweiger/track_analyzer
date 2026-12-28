@@ -333,13 +333,19 @@ class Track(ABC):
             uphill = elevation_metrics.uphill
             downhill = elevation_metrics.downhill
         overview_metrics = {}
-        for metric in ["heartrate", "cadence", "power"]:
+        for metric in ["heartrate", "power"]:
             overview_metrics[metric] = None
             if metric in data.columns and not data[metric].isna().all():
                 overview_metrics[metric] = SegmentOverviewMetric[int](
                     max=int(round(data[metric].max(), 0)),
                     avg=int(round(data[metric].mean(), 0)),
                 )
+
+        cadence = None
+        if "cadence" in data and not data.cadence.isna().all():
+            cadence = SegmentOverviewMetric[float](
+                max=data.cadence.max(), avg=data.cadence.mean()
+            )
 
         return SegmentOverview(
             moving_time_seconds=time,
@@ -356,7 +362,7 @@ class Track(ABC):
             min_elevation=min_elevation,
             uphill_elevation=uphill,
             downhill_elevation=downhill,
-            cadence=overview_metrics["cadence"],
+            cadence=cadence,
             power=overview_metrics["power"],
             heartrate=overview_metrics["heartrate"],
         )
@@ -1387,6 +1393,15 @@ class FITTrack(Track):
                                     break
                         message_extensions[rename_keys.get(name, name)] = value
 
+                    # The FIT SDK has already scaled the fraction to rpm.
+                    cadence = message_extensions.get("cadence")
+                    fraction = message_extensions.get("fractional_cadence")
+                    if (
+                        cadence is not None
+                        and fraction is not None
+                        and 0 <= fraction < 1
+                    ):
+                        message_extensions["cadence"] = cadence + fraction
                     extensions.fill(message_extensions)
 
                     points.append((lat, long))

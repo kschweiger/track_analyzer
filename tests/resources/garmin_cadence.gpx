@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="cadence-test" xmlns="http://www.topografix.com/GPX/1/1"
+     xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v1"
+     xmlns:other="http://www.garmin.com/xmlschemas/TrackPointExtension/v2"
+     xmlns:unrelated="urn:unrelated">
+  <trk><trkseg>
+    <trkpt lat="48.000" lon="11">
+      <extensions><gpxtpx:TrackPointExtension><gpxtpx:cad>85</gpxtpx:cad></gpxtpx:TrackPointExtension></extensions>
+    </trkpt>
+    <trkpt lat="48.001" lon="11">
+      <extensions><other:TrackPointExtension><other:cad>0</other:cad></other:TrackPointExtension></extensions>
+    </trkpt>
+    <trkpt lat="48.002" lon="11"/>
+    <trkpt lat="48.003" lon="11">
+      <extensions><gpxtpx:TrackPointExtension><gpxtpx:cad>77</gpxtpx:cad></gpxtpx:TrackPointExtension><cadence>88</cadence></extensions>
+    </trkpt>
+    <trkpt lat="48.004" lon="11">
+      <extensions><unrelated:TrackPointExtension><unrelated:cad>90</unrelated:cad></unrelated:TrackPointExtension></extensions>
+    </trkpt>
+    <trkpt lat="48.005" lon="11">
+      <extensions><gpxtpx:TrackPointExtension><gpxtpx:cad>bad</gpxtpx:cad></gpxtpx:TrackPointExtension></extensions>
+    </trkpt>
+    <trkpt lat="48.006" lon="11">
+      <extensions><gpxtpx:TrackPointExtension><gpxtpx:cad>82</gpxtpx:cad></gpxtpx:TrackPointExtension></extensions>
+    </trkpt>
+  </trkseg></trk>
+</gpx>

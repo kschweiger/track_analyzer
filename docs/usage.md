@@ -77,7 +77,7 @@ The data of the track can be extracted into a pandas DataFrame object with the c
 - _speed_ms_: Speed in m/s calculated relative to previous point. Requires time to be present in track.
 - _distance_m_: Distance in m relative to previous point
 - _heartrate_: Heartrate in bpm (if present in input)
-- _cadence_: Cadence in rmp(if present in input)
+- _cadence_: Cadence in cycles per minute (rpm), when recorded.
 - _power_: Power in W (if present in input)
 - _time_: Time in seconds relative to previous point. Time must be present in track.
 - _cum_time_: Cummulated time of the track/segment in seconds. Requires time to be present in track.
@@ -98,6 +98,23 @@ Furthermore an summary of the segments and tracks can be generated in the form o
 - Maximum and average velocity in m/s and km/h
 - Maximum and minimum elevation in meters
 - Uphill and downhill elevation in meters
+
+### Cadence
+
+Cadence uses the device's cycles or strides per minute. Running values are kept
+in the recorded units without doubling them to estimate steps per minute.
+
+- GPX files can use a direct `<cadence>` extension or Garmin's nested
+  `TrackPointExtension/cad` (v1 or v2, with any XML prefix). The direct
+  extension takes precedence. Missing or invalid Garmin readings stay unavailable.
+- FIT records combine the base cadence with the SDK-decoded fractional part.
+  For example, 85 and 0.5 give 85.5 rpm. A missing fraction or one outside
+  the range `[0, 1)` leaves the base unchanged. A fraction alone cannot supply
+  a reading. Zero is a valid reading. The separate `fractional_cadence` field
+  remains available and is already included in `cadence`.
+
+Track and segment overviews now report maximum and average cadence as floats
+instead of rounding to whole numbers. Missing readings are excluded from both.
 
 ### Visualizing the track
 
