@@ -98,16 +98,16 @@ template = "path:.git-changelog/angular.md.jinja"
 [dependency-groups]
 dev = [
   "bpython>=0.26",
-  "debugpy>=1.8.22",
+  "debugpy>=1.8.23",
   "pre-commit>=4.7.0",
-  "ruff>=0.17.7",
-  "uv>=0.13.15",
+  "ruff>=0.17.8",
+  "uv>=0.14.0",
   "geo-track-analyzer[full]",
 ]
 doc = [
   "mkdocs>=1.6.1",
   "mkdocs-click>=0.9.0",
-  "mkdocs-material>=9.8.2",
+  "mkdocs-material>=9.8.3",
   "mkdocstrings[python]>=1.0.8",
   "griffe>=2.4.1,<2.5", # version 2 does introduce issues with mkdocstrings[python]
 ]
