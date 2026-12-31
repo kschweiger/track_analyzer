@@ -292,7 +292,7 @@ def _get_processed_data_w_time(
         if point.time and previous.time:
             timedelta = point.time - previous.time
 
-            if point.elevation and previous.elevation:
+            if point.has_elevation() and previous.has_elevation():
                 point_distance = point.distance_3d(previous)
             else:
                 point_distance = point.distance_2d(previous)
@@ -372,7 +372,7 @@ def _get_processed_data_wo_time(
     cum_distance = 0
     distance = 0.0
     for previous, point in zip(segment.points, segment.points[1:]):
-        if point.elevation and previous.elevation:
+        if point.has_elevation() and previous.has_elevation():
             point_distance = point.distance_3d(previous)
         else:
             point_distance = point.distance_2d(previous)
