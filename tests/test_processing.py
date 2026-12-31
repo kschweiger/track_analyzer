@@ -323,6 +323,26 @@ def test_get_processed_segment_data(
     assert all(c in data.columns for c in exp_extension_cols)
 
 
+@pytest.mark.parametrize("timed", [True, False])
+def test_segment_distance_at_sea_level(timed: bool) -> None:
+    times = [datetime(2026, 1, 1, 0, 0, s) for s in (0, 5, 10)] if timed else None
+    track = PyTrack(
+        points=[(0.0, 0.0), (0.0, 0.00004), (0.0, 0.00008)],
+        elevations=[-3.0, 0.0, 3.0],
+        times=times,
+    )
+    segment = track.track.segments[0]
+    horizontal = segment.points[0].distance_2d(segment.points[1])
+    expected = np.hypot(horizontal, 3.0)
+
+    _, distance_m, _, _, data = get_processed_segment_data(segment)
+
+    assert data.distance_m.tolist() == pytest.approx([expected, expected])
+    assert distance_m == pytest.approx(2 * expected)
+    if timed:
+        assert data.speed_ms.tolist() == pytest.approx([expected / 5] * 2)
+
+
 def test_overview_with_no_movement() -> None:
     resource_files = importlib.resources.files(resources)
     _file = (resource_files / "processed_Weight_Training.json").read_bytes()
